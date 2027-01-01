@@ -132,7 +132,7 @@ const end = e => {
   const targetX = (i + 0.5) * w;
   const targetY = (j + 0.5) * h;
   const distance = Math.hypot(X - targetX, Y - targetY);
-  const snapRadius = Math.min(w, h) * 0.45;
+  const snapRadius = Math.min(w, h) * 0.6;
 
   if (e.type == 'pointerup' && distance < snapRadius) {
     c.style.left = (i * w) + 'px';
