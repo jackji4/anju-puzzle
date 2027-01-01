@@ -136,408 +136,230 @@ const st=document.createElement('style');st.textContent=`body{cursor:${hand('�
       --muted: #9aa6bd;
       --accent: #ff5c8a;
       --border: rgba(255,255,255,0.12);
-      --success: #2ecc71;
+      --ok: #2ecc71;
     }
     * { box-sizing: border-box; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100vw;
-      height: 100vh;
+      margin: 0; padding: 0; width: 100%; height: 100%;
       font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      overflow: hidden;
+      background: var(--bg); color: var(--text);
+      display: flex; flex-direction: column; overflow: hidden;
     }
-    .screen {
-      display: none;
-      width: 100%;
-      height: 100%;
-      flex-direction: column;
+    .header {
+      background: var(--panel); border-bottom: 1px solid var(--border);
+      padding: 10px 16px; display: flex; gap: 12px; align-items: center;
+      justify-content: space-between; flex-wrap: wrap; flex-shrink: 0;
     }
-    .screen.active { display: flex; }
-
-    /* Auth */
-    #auth { align-items: center; justify-content: center; padding: 16px; }
-    .auth-card {
-      background: var(--panel);
-      padding: 28px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      width: 100%;
-      max-width: 390px;
+    .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    button, label.btn {
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--accent); color: #fff; font-weight: 600;
+      cursor: pointer; font-size: 14px;
     }
-    .auth-card h2 { margin: 0 0 18px; text-align: center; }
-    .auth-group { display: flex; flex-direction: column; gap: 12px; }
-    input {
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 15px;
+    input[type="number"] {
+      width: 72px; padding: 7px 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card); color: #fff;
     }
-    input:focus { outline: 2px solid var(--accent); border-color: transparent; }
-    .auth-btn-group { display: flex; gap: 10px; }
-    button {
-      padding: 11px 16px;
-      border-radius: 10px;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button.secondary { background: var(--card); border: 1px solid var(--border); }
-
-    /* Home */
-    #home { padding: 16px; overflow-y: auto; gap: 16px; }
-    .home-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--panel);
-      padding: 14px 20px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-    }
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 16px;
-    }
-    .thumb {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      cursor: pointer;
-    }
-    .thumb img { width: 100%; height: 140px; object-fit: cover; display: block; }
-    .thumb div { padding: 10px; text-align: center; font-weight: 500; }
-
-    /* Setup */
-    #setup { padding: 16px; align-items: center; justify-content: center; }
-    .setup-card {
-      background: var(--panel);
-      padding: 20px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      width: 100%;
-      max-width: 860px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .setup-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-    canvas#crop { width: 100%; max-height: 62vh; object-fit: contain; border-radius: 10px; background: #000; }
-
-    /* Play (Fullscreen) */
-    #play { padding: 10px; gap: 10px; }
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--panel);
-      padding: 8px 16px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-    .fullscreen-layout {
-      flex: 1;
-      min-height: 0;
-      display: grid;
-      grid-template-columns: 220px 1fr 220px;
-      gap: 12px;
+    .main {
+      flex: 1; min-height: 0;
+      display: grid; grid-template-columns: 200px 1fr 200px;
+      gap: 10px; padding: 10px;
     }
     .tray {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      overflow-y: auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-content: flex-start;
-      justify-content: center;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; overflow-y: auto; display: flex; flex-wrap: wrap;
+      gap: 8px; align-content: flex-start; justify-content: center;
     }
-    #board-area {
-      background: #0b0e14;
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 0;
+    .board-scroll {
+      background: #0b0e14; border: 2px solid var(--border); border-radius: 12px;
+      overflow: auto; padding: 18px;
+      display: flex; align-items: center; justify-content: center;
     }
     #board {
-      width: 100%;
-      height: 100%;
-      display: grid;
-      background: #131924;
+      display: grid; background: #131924;
+      width: 100%; min-width: 760px; height: 100%; min-height: 540px;
+      border: 2px solid rgba(255,255,255,0.16);
     }
     .slot {
-      border: 1px dashed rgba(255,255,255,0.12);
+      border: 1px dashed rgba(255,255,255,0.14);
       overflow: hidden;
     }
-    .slot.locked {
-      border-color: rgba(46, 204, 113, 0.7);
-    }
-    .piece {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      cursor: grab;
-      display: block;
-    }
+    .slot.locked { border-color: rgba(46, 204, 113, 0.85); }
+    .piece { width: 100%; height: 100%; object-fit: cover; cursor: grab; display: block; }
     .piece.locked { cursor: default; pointer-events: none; }
-    .tray .piece { width: 92px; height: 70px; border-radius: 8px; }
+    .tray .piece { width: 84px; height: 64px; border-radius: 8px; }
 
     @media (max-width: 900px) {
-      .fullscreen-layout { grid-template-columns: 1fr; grid-template-rows: 130px 1fr 130px; }
+      .main { grid-template-columns: 1fr; grid-template-rows: 125px 1fr 125px; }
+      #board { min-width: 520px; min-height: 380px; }
     }
   </style>
 </head>
 <body>
-
-  <div id="auth" class="screen active">
-    <div class="auth-card">
-      <h2>Login</h2>
-      <div class="auth-group">
-        <input type="text" id="username" placeholder="यूज़रनेम" autocomplete="username" />
-        <input type="password" id="password" placeholder="पासवर्ड" autocomplete="current-password" />
-        <div class="auth-btn-group">
-          <button id="login-btn" style="flex:1;">लॉग इन</button>
-          <button id="register-btn" class="secondary" style="flex:1;">रजिस्टर</button>
-        </div>
-      </div>
+  <div class="header">
+    <div class="controls">
+      <label class="btn">
+        फ़ोटो चुनें
+        <input id="fileInput" type="file" accept="image/*" hidden />
+      </label>
+      <label>टुकड़े: <input id="countInput" type="number" min="4" max="100" value="16" /></label>
+      <button id="startBtn">शुरू करें</button>
     </div>
+    <div id="status" style="color:var(--muted);font-weight:600;">0 / 0</div>
   </div>
 
-  <div id="home" class="screen">
-    <div class="home-header">
-      <h2 id="welcome-msg" style="margin:0;">स्वागत है</h2>
-      <button id="logout-btn" class="secondary">लॉगआउट</button>
+  <div class="main">
+    <div id="trayLeft" class="tray"></div>
+    <div id="boardScroll" class="board-scroll">
+      <div id="board"></div>
     </div>
-    <div style="background:var(--panel);padding:16px;border-radius:14px;border:1px solid var(--border);">
-      <div class="gallery-grid" id="gallery"></div>
-    </div>
-  </div>
-
-  <div id="setup" class="screen">
-    <div class="setup-card">
-      <div class="setup-controls" style="justify-content:space-between;">
-        <div class="setup-controls">
-          <label>टुकड़े: <input type="number" id="piece-count" value="9" min="4" max="100" style="width:84px;" /></label>
-          <button id="start-puzzle">शुरू करें</button>
-        </div>
-        <button id="setup-back" class="secondary">होम</button>
-      </div>
-      <canvas id="crop" width="800" height="500"></canvas>
-    </div>
-  </div>
-
-  <div id="play" class="screen">
-    <div class="top-bar">
-      <span id="progress" style="color:var(--muted);font-weight:600;">0 / 0</span>
-      <button id="play-back" class="secondary" style="padding:7px 14px;">होम</button>
-    </div>
-    <div class="fullscreen-layout">
-      <div id="tray-left" class="tray"></div>
-      <div id="board-area">
-        <div id="board"></div>
-      </div>
-      <div id="tray-right" class="tray"></div>
-    </div>
+    <div id="trayRight" class="tray"></div>
   </div>
 
   <script>
-    const STATE_KEY = 'puzzle_clean_state_v1';
-    const state = JSON.parse(localStorage.getItem(STATE_KEY)) || { users: {}, currentUser: null, activePuzzle: null };
+    const SAMPLE = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+      `<svg xmlns='http://www.w3.org/2000/svg' width='900' height='600'>
+        <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
+          <stop offset='0%' stop-color='#ff5c8a'/><stop offset='50%' stop-color='#3a1c71'/><stop offset='100%' stop-color='#00c6ff'/>
+        </linearGradient></defs>
+        <rect width='900' height='600' fill='url(#g)'/>
+        <circle cx='450' cy='300' r='130' fill='rgba(255,255,255,0.22)'/>
+      </svg>`
+    );
 
-    const DEFAULT_IMAGES = [
-      { id: '1', name: '1', src: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=900' },
-      { id: '2', name: '2', src: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=900' }
-    ];
-
-    function switchScreen(id) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
-    }
-
-    document.getElementById('register-btn').onclick = () => {
-      const u = document.getElementById('username').value.trim();
-      const p = document.getElementById('password').value;
-      if (!u || !p) return;
-      state.users[u] = p;
-      localStorage.setItem(STATE_KEY, JSON.stringify(state));
-      state.currentUser = u;
-      openHome();
-    };
-
-    document.getElementById('login-btn').onclick = () => {
-      const u = document.getElementById('username').value.trim();
-      const p = document.getElementById('password').value;
-      if (state.users[u] === p && u) {
-        state.currentUser = u;
-        openHome();
-      }
-    };
-
-    document.getElementById('logout-btn').onclick = () => {
-      state.currentUser = null;
-      switchScreen('auth');
-    };
-
-    function openHome() {
-      document.getElementById('welcome-msg').textContent = state.currentUser;
-      const g = document.getElementById('gallery');
-      g.innerHTML = '';
-      DEFAULT_IMAGES.forEach(img => {
-        const div = document.createElement('div');
-        div.className = 'thumb';
-        div.innerHTML = `<img src="${img.src}" alt="" /><div>${img.name}</div>`;
-        div.onclick = () => openSetup(img);
-        g.appendChild(div);
-      });
-      switchScreen('home');
-    }
-
-    const setupImg = new Image();
-    setupImg.crossOrigin = 'anonymous';
-    function openSetup(imgData) {
-      state.activePuzzle = imgData;
-      setupImg.onload = () => {
-        const canvas = document.getElementById('crop');
-        const ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(setupImg, 0, 0, canvas.width, canvas.height);
-        switchScreen('setup');
-      };
-      setupImg.src = imgData.src;
-    }
-
-    document.getElementById('setup-back').onclick = () => switchScreen('home');
-    document.getElementById('play-back').onclick = () => switchScreen('home');
-
+    let img = new Image();
+    img.src = SAMPLE;
     let pieces = [];
-    let cols = 3, rows = 3;
-    let draggedPieceId = null;
+    let cols = 4, rows = 4;
+    let draggedId = null;
 
-    document.getElementById('start-puzzle').onclick = () => {
-      const total = Math.max(4, Math.min(100, parseInt(document.getElementById('piece-count').value, 10) || 9));
+    const fileInput = document.getElementById("fileInput");
+    const countInput = document.getElementById("countInput");
+    const startBtn = document.getElementById("startBtn");
+    const board = document.getElementById("board");
+    const trayLeft = document.getElementById("trayLeft");
+    const trayRight = document.getElementById("trayRight");
+    const statusEl = document.getElementById("status");
+
+    fileInput.onchange = (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const next = new Image();
+        next.onload = () => { img = next; buildPuzzle(); };
+        next.src = r.result;
+      };
+      r.readAsDataURL(f);
+    };
+
+    startBtn.onclick = buildPuzzle;
+
+    function buildPuzzle() {
+      const total = Math.max(4, Math.min(100, parseInt(countInput.value, 10) || 16));
       cols = Math.ceil(Math.sqrt(total));
       rows = Math.ceil(total / cols);
 
-      const canvas = document.getElementById('crop');
-      const pw = Math.floor(canvas.width / cols);
-      const ph = Math.floor(canvas.height / rows);
+      const srcCanvas = document.createElement("canvas");
+      srcCanvas.width = 900;
+      srcCanvas.height = 600;
+      srcCanvas.getContext("2d").drawImage(img, 0, 0, srcCanvas.width, srcCanvas.height);
+
+      const pw = Math.floor(srcCanvas.width / cols);
+      const ph = Math.floor(srcCanvas.height / rows);
 
       pieces = [];
-      let id = 0;
+      let idx = 0;
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          if (id >= total) break;
-          const pc = document.createElement('canvas');
+          if (idx >= total) break;
+          const pc = document.createElement("canvas");
           pc.width = pw;
           pc.height = ph;
-          pc.getContext('2d').drawImage(canvas, c * pw, r * ph, pw, ph, 0, 0, pw, ph);
+          pc.getContext("2d").drawImage(srcCanvas, c * pw, r * ph, pw, ph, 0, 0, pw, ph);
           pieces.push({
-            id: 'p' + id,
-            targetIndex: r * cols + c,
-            currentSlot: null,
-            tray: id % 2 === 0 ? 'L' : 'R',
-            imgUrl: pc.toDataURL('image/jpeg', 0.85)
+            id: "p_" + idx,
+            target: r * cols + c,
+            placed: null,
+            tray: idx % 2 === 0 ? "L" : "R",
+            src: pc.toDataURL("image/jpeg", 0.85)
           });
-          id++;
+          idx++;
         }
       }
       pieces.sort(() => Math.random() - 0.5);
 
       buildBoard();
-      renderBoardAndTrays();
-      switchScreen('play');
-    };
+      render();
+    }
 
     function buildBoard() {
-      const board = document.getElementById('board');
-      board.innerHTML = '';
+      board.innerHTML = "";
       board.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
       board.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
 
       const totalSlots = cols * rows;
       for (let i = 0; i < totalSlots; i++) {
-        const slot = document.createElement('div');
-        slot.className = 'slot';
+        const slot = document.createElement("div");
+        slot.className = "slot";
         slot.dataset.index = i;
         slot.ondragover = (e) => {
-          if (!slot.classList.contains('locked')) e.preventDefault();
+          if (!slot.classList.contains("locked")) e.preventDefault();
         };
-        slot.ondrop = (e) => handleDrop(e, i);
+        slot.ondrop = (e) => onDropSlot(e, i);
         board.appendChild(slot);
       }
     }
 
-    function renderBoardAndTrays() {
-      const slots = document.querySelectorAll('#board .slot');
+    function render() {
+      const slots = board.querySelectorAll(".slot");
       slots.forEach((slot, i) => {
-        slot.innerHTML = '';
-        slot.classList.remove('locked');
-        const placed = pieces.find(p => p.currentSlot === i);
-        if (placed) {
-          slot.classList.add('locked');
-          const img = document.createElement('img');
-          img.src = placed.imgUrl;
-          img.className = 'piece locked';
-          img.draggable = false;
-          slot.appendChild(img);
+        slot.innerHTML = "";
+        slot.classList.remove("locked");
+        const found = pieces.find(p => p.placed === i);
+        if (found) {
+          slot.classList.add("locked");
+          const el = document.createElement("img");
+          el.src = found.src;
+          el.className = "piece locked";
+          el.draggable = false;
+          slot.appendChild(el);
         }
       });
 
-      const trayL = document.getElementById('tray-left');
-      const trayR = document.getElementById('tray-right');
-      trayL.innerHTML = '';
-      trayR.innerHTML = '';
-
-      pieces.filter(p => p.currentSlot === null).forEach((p, idx) => {
-        const img = document.createElement('img');
-        img.src = p.imgUrl;
-        img.className = 'piece';
-        img.draggable = true;
-        img.ondragstart = (e) => {
-          draggedPieceId = p.id;
-          e.dataTransfer.setData('text/plain', p.id);
+      trayLeft.innerHTML = "";
+      trayRight.innerHTML = "";
+      pieces.filter(p => p.placed === null).forEach((p, idx) => {
+        const el = document.createElement("img");
+        el.src = p.src;
+        el.className = "piece";
+        el.draggable = true;
+        el.ondragstart = (e) => {
+          draggedId = p.id;
+          e.dataTransfer.setData("text/plain", p.id);
         };
-        if ((p.tray || (idx % 2 === 0 ? 'L' : 'R')) === 'L') trayL.appendChild(img);
-        else trayR.appendChild(img);
+        (p.tray === "L" || (p.tray == null && idx % 2 === 0) ? trayLeft : trayRight).appendChild(el);
       });
 
-      const placedCount = pieces.filter(p => p.currentSlot !== null).length;
-      document.getElementById('progress').textContent = `${placedCount} / ${pieces.length}`;
+      const done = pieces.filter(p => p.placed !== null).length;
+      statusEl.textContent = `${done} / ${pieces.length}`;
     }
 
-    function handleDrop(e, slotIndex) {
+    function onDropSlot(e, slotIndex) {
       e.preventDefault();
-      const id = e.dataTransfer?.getData('text/plain') || draggedPieceId;
-      draggedPieceId = null;
-      const piece = pieces.find(p => p.id === id);
-      if (!piece || piece.currentSlot !== null) return;
-
-      const isTaken = pieces.some(p => p.currentSlot === slotIndex);
-      if (!isTaken && piece.targetIndex === slotIndex) {
-        piece.currentSlot = slotIndex;
+      const id = e.dataTransfer?.getData("text/plain") || draggedId;
+      draggedId = null;
+      const p = pieces.find(item => item.id === id);
+      if (!p || p.placed !== null) return;
+      const taken = pieces.some(item => item.placed === slotIndex);
+      if (!taken && p.target === slotIndex) {
+        p.placed = slotIndex;
       }
-      renderBoardAndTrays();
+      render();
     }
-  </script>
-</body>
-</html>
 
-    playHomeBtn.onclick = () => showScreen("home");
+    img.onload = () => { if (!pieces.length) buildPuzzle(); };
+    if (img.complete) buildPuzzle();
   </script>
 </body>
 </html>
