@@ -125,473 +125,417 @@ const st=document.createElement('style');st.textContent=`body{cursor:${hand('�
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Anju Puzzle — Fullscreen</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const SUPABASE_URL = 'https://butbrlxvtyqnaizvzbpa.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_74_0yiXERCrN85jAZgMTjQ_w4-tfFht';
-    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Puzzle</title>
   <style>
     :root {
-      --bg: #0f1218; --panel: #171c26; --card: #202736;
-      --text: #f3f6fb; --muted: #9aa6bd; --accent: #ff5c8a;
-      --ok: #2ecc71; --border: rgba(255,255,255,0.12);
+      --bg: #0f1218;
+      --panel: #171c26;
+      --card: #202736;
+      --text: #f3f6fb;
+      --muted: #9aa6bd;
+      --accent: #ff5c8a;
+      --border: rgba(255,255,255,0.12);
+      --success: #2ecc71;
     }
     * { box-sizing: border-box; }
     html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%;
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
       font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg); color: var(--text);
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
     }
-    .screen { display: none; width: 100%; min-height: 100vh; padding: 12px; }
-    .screen.active { display: flex; flex-direction: column; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .between { justify-content: space-between; }
-    input, select, button {
-      border-radius: 10px; border: 1px solid var(--border);
-      padding: 10px 12px; font-size: 14px; background: var(--card); color: var(--text);
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
     }
-    button { cursor: pointer; font-weight: 600; }
-    button.primary { background: var(--accent); border-color: transparent; color: #fff; }
-    button.secondary { background: var(--ok); border-color: transparent; color: #fff; }
+    .screen.active { display: flex; }
 
-    #gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
-    .thumb { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; cursor: pointer; }
-    .thumb img { width: 100%; height: 115px; object-fit: cover; display: block; }
-    .thumb div { padding: 8px; font-size: 13px; }
+    /* Auth */
+    #auth { align-items: center; justify-content: center; padding: 16px; }
+    .auth-card {
+      background: var(--panel);
+      padding: 28px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 390px;
+    }
+    .auth-card h2 { margin: 0 0 18px; text-align: center; }
+    .auth-group { display: flex; flex-direction: column; gap: 12px; }
+    input {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 15px;
+    }
+    input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .auth-btn-group { display: flex; gap: 10px; }
+    button {
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: var(--card); border: 1px solid var(--border); }
 
-    .play-layout {
-      flex: 1;
+    /* Home */
+    #home { padding: 16px; overflow-y: auto; gap: 16px; }
+    .home-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel);
+      padding: 14px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .gallery-grid {
       display: grid;
-      grid-template-columns: 210px 1fr 210px;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .thumb {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .thumb img { width: 100%; height: 140px; object-fit: cover; display: block; }
+    .thumb div { padding: 10px; text-align: center; font-weight: 500; }
+
+    /* Setup */
+    #setup { padding: 16px; align-items: center; justify-content: center; }
+    .setup-card {
+      background: var(--panel);
+      padding: 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .setup-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    canvas#crop { width: 100%; max-height: 62vh; object-fit: contain; border-radius: 10px; background: #000; }
+
+    /* Play (Fullscreen) */
+    #play { padding: 10px; gap: 10px; }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel);
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .fullscreen-layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 220px 1fr 220px;
       gap: 12px;
-      align-items: stretch;
-      min-height: 78vh;
     }
     .tray {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; overflow-y: auto; display: flex; flex-wrap: wrap;
-      gap: 8px; align-content: flex-start; justify-content: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-content: flex-start;
+      justify-content: center;
     }
-    #board-container {
-      width: 100%; height: 100%; min-height: 74vh;
-      background: #0b0e14; border: 2px solid var(--border);
-      border-radius: 12px; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
-      user-select: none;
+    #board-area {
+      background: #0b0e14;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
     }
-    #board-wrapper {
-      display: grid; width: 100%; height: 100%;
+    #board {
+      width: 100%;
+      height: 100%;
+      display: grid;
       background: #131924;
     }
     .slot {
-      border: 1px dashed rgba(255,255,255,0.14);
-      display: flex; align-items: center; justify-content: center;
+      border: 1px dashed rgba(255,255,255,0.12);
+      overflow: hidden;
     }
-    .slot.locked { border-color: rgba(46, 204, 113, 0.8); background: rgba(46, 204, 113, 0.08); }
-    .piece { width: 100%; height: 100%; object-fit: cover; cursor: grab; display: block; }
+    .slot.locked {
+      border-color: rgba(46, 204, 113, 0.7);
+    }
+    .piece {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: grab;
+      display: block;
+    }
     .piece.locked { cursor: default; pointer-events: none; }
-    .tray .piece { width: 88px; height: 68px; border-radius: 8px; }
-
-    canvas#crop { max-width: 100%; border-radius: 10px; background: #000; display: block; margin: 0 auto; }
+    .tray .piece { width: 92px; height: 70px; border-radius: 8px; }
 
     @media (max-width: 900px) {
-      .play-layout { grid-template-columns: 1fr; min-height: auto; }
-      .tray { height: 170px; }
-      #board-container { min-height: 62vh; }
+      .fullscreen-layout { grid-template-columns: 1fr; grid-template-rows: 130px 1fr 130px; }
     }
   </style>
 </head>
 <body>
-  <!-- Auth (Username + Password only, No Email Verification) -->
-  <section id="auth" class="screen active">
-    <div class="card" style="max-width:420px;width:100%;margin:auto;">
-      <h2 style="margin-top:0;">Anju Puzzle — Login</h2>
-      <div class="row" style="flex-direction:column;align-items:stretch;">
-        <input id="uname" type="text" autocomplete="username" placeholder="यूज़रनेम" />
-        <input id="pass" type="password" autocomplete="current-password" placeholder="पासवर्ड" />
-        <div class="row">
-          <button id="loginBtn" class="primary" style="flex:1;">लॉग इन</button>
-          <button id="regBtn" style="flex:1;">नया अकाउंट</button>
+
+  <div id="auth" class="screen active">
+    <div class="auth-card">
+      <h2>Login</h2>
+      <div class="auth-group">
+        <input type="text" id="username" placeholder="यूज़रनेम" autocomplete="username" />
+        <input type="password" id="password" placeholder="पासवर्ड" autocomplete="current-password" />
+        <div class="auth-btn-group">
+          <button id="login-btn" style="flex:1;">लॉग इन</button>
+          <button id="register-btn" class="secondary" style="flex:1;">रजिस्टर</button>
         </div>
-        <button id="newModeBtn" class="secondary">🧩 New (Same ID Sync)</button>
-        <small id="authMsg" style="color:var(--muted);"></small>
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- Home -->
-  <section id="home" class="screen">
-    <div class="card row between">
-      <div>
-        <h2 id="welcome" style="margin:0;">स्वागत है</h2>
-        <small id="modeBadge" style="color:var(--muted);"></small>
-      </div>
-      <div class="row">
-        <label style="padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--border);cursor:pointer;font-weight:600;">
-          फ़ोटो अपलोड
-          <input id="file" type="file" accept="image/*" hidden />
-        </label>
-        <button id="toggleAdmin">एडमिन</button>
-        <button id="logoutBtn">लॉगआउट</button>
-      </div>
+  <div id="home" class="screen">
+    <div class="home-header">
+      <h2 id="welcome-msg" style="margin:0;">स्वागत है</h2>
+      <button id="logout-btn" class="secondary">लॉगआउट</button>
     </div>
-
-    <div id="admin" class="card" style="display:none;">
-      <h3 style="margin-top:0;">यूज़र पैनल</h3>
-      <div class="row">
-        <input id="customTitle" placeholder="पज़ल का नाम" />
-        <input id="customTarget" placeholder="यूज़रनेम (खाली = सब)" />
-        <input id="customPieces" type="number" min="4" max="1000" value="9" style="width:95px;" />
-        <button id="saveCustomBtn" class="primary">असाइन करें</button>
-      </div>
-      <div id="userList" style="margin-top:10px;color:var(--muted);font-size:13px;"></div>
+    <div style="background:var(--panel);padding:16px;border-radius:14px;border:1px solid var(--border);">
+      <div class="gallery-grid" id="gallery"></div>
     </div>
+  </div>
 
-    <div class="card" style="flex:1;">
-      <h3 style="margin-top:0;">गैलरी</h3>
-      <div id="gal"></div>
-    </div>
-  </section>
-
-  <!-- Crop Setup -->
-  <section id="setup" class="screen">
-    <div class="card" style="flex:1;">
-      <div class="row between">
-        <h2 style="margin:0;">क्रॉप और पीस सेटअप</h2>
-        <button id="backHomeBtn">होम</button>
-      </div>
-      <div class="row" style="margin:12px 0;">
-        <select id="ratio">
-          <option value="free">पूरी फोटो</option>
-          <option value="1.77">लैंडस्केप (16:9)</option>
-          <option value="0.75">पोर्ट्रेट (3:4)</option>
-          <option value="1">चौकोर (1:1)</option>
-        </select>
-        <label>टुकड़े: <input id="piecesCount" type="number" min="4" max="1000" value="9" style="width:95px;" /></label>
-        <button id="startPuzzleBtn" class="primary">पज़ल शुरू करें</button>
+  <div id="setup" class="screen">
+    <div class="setup-card">
+      <div class="setup-controls" style="justify-content:space-between;">
+        <div class="setup-controls">
+          <label>टुकड़े: <input type="number" id="piece-count" value="9" min="4" max="100" style="width:84px;" /></label>
+          <button id="start-puzzle">शुरू करें</button>
+        </div>
+        <button id="setup-back" class="secondary">होम</button>
       </div>
       <canvas id="crop" width="800" height="500"></canvas>
     </div>
-  </section>
+  </div>
 
-  <!-- Play (Fullscreen Frame, No Zoom, No Jack Message Box) -->
-  <section id="play" class="screen">
-    <div class="card row between">
-      <div>
-        <strong id="puzzleTitle" style="font-size:18px;">पज़ल</strong>
-        <span id="statusText" style="margin-left:10px;color:var(--muted);">0 / 0 पूरे</span>
-      </div>
-      <div class="row">
-        <button id="saveGameBtn">Save</button>
-        <button id="playHomeBtn">Home</button>
-      </div>
+  <div id="play" class="screen">
+    <div class="top-bar">
+      <span id="progress" style="color:var(--muted);font-weight:600;">0 / 0</span>
+      <button id="play-back" class="secondary" style="padding:7px 14px;">होम</button>
     </div>
-
-    <div class="play-layout">
-      <div id="trayLeft" class="tray"></div>
-      <div id="board-container">
-        <div id="board-wrapper"></div>
+    <div class="fullscreen-layout">
+      <div id="tray-left" class="tray"></div>
+      <div id="board-area">
+        <div id="board"></div>
       </div>
-      <div id="trayRight" class="tray"></div>
+      <div id="tray-right" class="tray"></div>
     </div>
-  </section>
+  </div>
 
   <script>
-    const STORAGE_KEY = "anju_puzzle_fullscreen_v1";
-    const DEFAULT_PHOTOS = [
-      { id: "p1", title: "Sunset Peaks", src: svgData("#ff5c8a", "#3a1c71", "ANJU PUZZLE") },
-      { id: "p2", title: "Neon Night", src: svgData("#00c6ff", "#0072ff", "STUDIO") },
-      { id: "p3", title: "Anime Sky", src: svgData("#f7971e", "#ffd200", "PUZZLE") }
+    const STATE_KEY = 'puzzle_clean_state_v1';
+    const state = JSON.parse(localStorage.getItem(STATE_KEY)) || { users: {}, currentUser: null, activePuzzle: null };
+
+    const DEFAULT_IMAGES = [
+      { id: '1', name: '1', src: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=900' },
+      { id: '2', name: '2', src: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=900' }
     ];
 
-    function svgData(c1, c2, label) {
-      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='900' height='600'>
-        <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
-          <stop offset='0%' stop-color='${c1}'/><stop offset='100%' stop-color='${c2}'/>
-        </linearGradient></defs>
-        <rect width='900' height='600' fill='url(#g)'/>
-        <text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='#fff' font-size='56' font-family='sans-serif' font-weight='700'>${label}</text>
-      </svg>`;
-      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    function switchScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
     }
 
-    let state = loadState();
-    let currentUser = null;
-    let activeImg = new Image();
-    let activeTitle = "Puzzle";
+    document.getElementById('register-btn').onclick = () => {
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value;
+      if (!u || !p) return;
+      state.users[u] = p;
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      state.currentUser = u;
+      openHome();
+    };
+
+    document.getElementById('login-btn').onclick = () => {
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value;
+      if (state.users[u] === p && u) {
+        state.currentUser = u;
+        openHome();
+      }
+    };
+
+    document.getElementById('logout-btn').onclick = () => {
+      state.currentUser = null;
+      switchScreen('auth');
+    };
+
+    function openHome() {
+      document.getElementById('welcome-msg').textContent = state.currentUser;
+      const g = document.getElementById('gallery');
+      g.innerHTML = '';
+      DEFAULT_IMAGES.forEach(img => {
+        const div = document.createElement('div');
+        div.className = 'thumb';
+        div.innerHTML = `<img src="${img.src}" alt="" /><div>${img.name}</div>`;
+        div.onclick = () => openSetup(img);
+        g.appendChild(div);
+      });
+      switchScreen('home');
+    }
+
+    const setupImg = new Image();
+    setupImg.crossOrigin = 'anonymous';
+    function openSetup(imgData) {
+      state.activePuzzle = imgData;
+      setupImg.onload = () => {
+        const canvas = document.getElementById('crop');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(setupImg, 0, 0, canvas.width, canvas.height);
+        switchScreen('setup');
+      };
+      setupImg.src = imgData.src;
+    }
+
+    document.getElementById('setup-back').onclick = () => switchScreen('home');
+    document.getElementById('play-back').onclick = () => switchScreen('home');
+
+    let pieces = [];
+    let cols = 3, rows = 3;
     let draggedPieceId = null;
-    let puzzlePieces = [];
-    let gridCols = 3, gridRows = 3;
 
-    function loadState() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { users: {}, customPuzzles: [], saves: {} };
-      } catch {
-        return { users: {}, customPuzzles: [], saves: {} };
-      }
-    }
-    function persist() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-    function showScreen(id) {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
-    }
-    function toInternalEmail(username) {
-      const clean = username.toLowerCase().replace(/[^a-z0-9._-]/g, "_");
-      return `${clean}@anju.local`;
-    }
+    document.getElementById('start-puzzle').onclick = () => {
+      const total = Math.max(4, Math.min(100, parseInt(document.getElementById('piece-count').value, 10) || 9));
+      cols = Math.ceil(Math.sqrt(total));
+      rows = Math.ceil(total / cols);
 
-    async function authUsername(isRegister) {
-      const u = uname.value.trim().toLowerCase();
-      const p = pass.value;
-      if (!u || !p) return (authMsg.textContent = "यूज़रनेम और पासवर्ड डालें।");
+      const canvas = document.getElementById('crop');
+      const pw = Math.floor(canvas.width / cols);
+      const ph = Math.floor(canvas.height / rows);
 
-      const internalEmail = toInternalEmail(u);
-      if (isRegister) {
-        await sb.auth.signUp({ email: internalEmail, password: p }).catch(() => {});
-        state.users[u] = { pass: p };
-        persist();
-        proceedLogin(u, "Cloud + Local Sync");
-      } else {
-        const { error } = await sb.auth.signInWithPassword({ email: internalEmail, password: p }).catch(() => ({ error: true }));
-        if (!error || (state.users[u] && state.users[u].pass === p)) {
-          state.users[u] = { pass: p };
-          persist();
-          proceedLogin(u, !error ? "Supabase Synced" : "Local Sync");
-        } else {
-          authMsg.textContent = "गलत यूज़रनेम या पासवर्ड।";
-        }
-      }
-    }
-
-    loginBtn.onclick = () => authUsername(false);
-    regBtn.onclick = () => authUsername(true);
-    newModeBtn.onclick = () => {
-      const u = uname.value.trim().toLowerCase() || "guest";
-      proceedLogin(u, "Universal Mode");
-    };
-
-    function proceedLogin(u, mode) {
-      currentUser = u;
-      welcome.textContent = `स्वागत है, ${u}`;
-      modeBadge.textContent = mode;
-      renderGallery();
-      renderAdminUsers();
-      showScreen("home");
-    }
-
-    logoutBtn.onclick = async () => {
-      await sb.auth.signOut().catch(() => {});
-      currentUser = null;
-      showScreen("auth");
-    };
-
-    toggleAdmin.onclick = () => {
-      admin.style.display = admin.style.display === "none" ? "block" : "none";
-      renderAdminUsers();
-    };
-    function renderAdminUsers() {
-      const keys = Object.keys(state.users);
-      userList.textContent = "यूज़रनेम: " + (keys.length ? keys.join(", ") : "कोई नहीं");
-    }
-    saveCustomBtn.onclick = () => {
-      state.customPuzzles.push({
-        id: "c_" + Date.now(),
-        title: customTitle.value.trim() || "Custom Puzzle",
-        target: customTarget.value.trim().toLowerCase(),
-        count: clampPieces(Number(customPieces.value) || 9),
-        src: activeImg.src || DEFAULT_PHOTOS[0].src
-      });
-      persist();
-      renderGallery();
-      alert("पज़ल सेव हो गया।");
-    };
-
-    function renderGallery() {
-      gal.innerHTML = "";
-      const items = [
-        ...DEFAULT_PHOTOS,
-        ...state.customPuzzles.filter(p => !p.target || p.target === currentUser)
-      ];
-      items.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "thumb";
-        div.innerHTML = `<img src="${item.src}" alt="${item.title}" /><div>${item.title}</div>`;
-        div.onclick = () => openSetup(item.src, item.title, item.count || 9);
-        gal.appendChild(div);
-      });
-    }
-
-    file.onchange = (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => openSetup(r.result, f.name.replace(/\.[^.]+$/, ""), 9);
-      r.readAsDataURL(f);
-    };
-
-    function openSetup(src, title, count = 9) {
-      activeTitle = title;
-      piecesCount.value = count;
-      activeImg = new Image();
-      activeImg.onload = () => { drawCrop(); showScreen("setup"); };
-      activeImg.src = src;
-    }
-
-    function drawCrop() {
-      const ctx = crop.getContext("2d");
-      ctx.clearRect(0, 0, crop.width, crop.height);
-      const ratioVal = ratio.value === "free" ? crop.width / crop.height : Number(ratio.value);
-      let drawW = crop.width, drawH = crop.height;
-      if (ratio.value !== "free") {
-        if (ratioVal >= 1) drawH = Math.min(crop.height, drawW / ratioVal);
-        else drawW = Math.min(crop.width, drawH * ratioVal);
-      }
-      const ox = (crop.width - drawW) / 2, oy = (crop.height - drawH) / 2;
-      const sc = Math.max(drawW / activeImg.width, drawH / activeImg.height);
-      const sw = drawW / sc, sh = drawH / sc;
-      const sx = Math.max(0, (activeImg.width - sw) / 2);
-      const sy = Math.max(0, (activeImg.height - sh) / 2);
-      ctx.drawImage(activeImg, sx, sy, sw, sh, ox, oy, drawW, drawH);
-      ctx.strokeStyle = "#ff5c8a";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(ox, oy, drawW, drawH);
-    }
-    ratio.onchange = drawCrop;
-    backHomeBtn.onclick = () => showScreen("home");
-
-    function clampPieces(n) { return Math.max(4, Math.min(1000, n)); }
-
-    async function fetchCloudSave(key) {
-      try {
-        const { data } = await sb.from("puzzle_saves").select("payload").eq("user_email", key).maybeSingle();
-        return data?.payload || null;
-      } catch { return null; }
-    }
-    async function syncCloudSave(key, payload) {
-      try {
-        await sb.from("puzzle_saves").upsert({ user_email: key, payload, updated_at: new Date().toISOString() }, { onConflict: "user_email" });
-      } catch {}
-    }
-
-    startPuzzleBtn.onclick = async () => {
-      const total = clampPieces(Number(piecesCount.value) || 9);
-      gridCols = Math.ceil(Math.sqrt(total));
-      gridRows = Math.ceil(total / gridCols);
-
-      const pieceCanvas = document.createElement("canvas");
-      const pw = Math.floor(crop.width / gridCols), ph = Math.floor(crop.height / gridRows);
-      pieceCanvas.width = pw; pieceCanvas.height = ph;
-      const pctx = pieceCanvas.getContext("2d");
-
-      puzzlePieces = [];
-      let idx = 0;
-      for (let r = 0; r < gridRows; r++) {
-        for (let c = 0; c < gridCols; c++) {
-          if (idx >= total) break;
-          pctx.clearRect(0, 0, pw, ph);
-          pctx.drawImage(crop, c * pw, r * ph, pw, ph, 0, 0, pw, ph);
-          puzzlePieces.push({
-            id: "piece_" + idx,
-            correctIndex: idx,
-            dataUrl: pieceCanvas.toDataURL("image/jpeg", 0.85),
-            placedIndex: null,
-            tray: idx % 2 === 0 ? "L" : "R"
+      pieces = [];
+      let id = 0;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (id >= total) break;
+          const pc = document.createElement('canvas');
+          pc.width = pw;
+          pc.height = ph;
+          pc.getContext('2d').drawImage(canvas, c * pw, r * ph, pw, ph, 0, 0, pw, ph);
+          pieces.push({
+            id: 'p' + id,
+            targetIndex: r * cols + c,
+            currentSlot: null,
+            tray: id % 2 === 0 ? 'L' : 'R',
+            imgUrl: pc.toDataURL('image/jpeg', 0.85)
           });
-          idx++;
+          id++;
         }
       }
-      for (let i = puzzlePieces.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [puzzlePieces[i], puzzlePieces[j]] = [puzzlePieces[j], puzzlePieces[i]];
-      }
+      pieces.sort(() => Math.random() - 0.5);
 
-      const saveKey = `${currentUser}:${activeTitle}`;
-      const saved = (await fetchCloudSave(saveKey)) || state.saves[saveKey];
-      if (saved && Array.isArray(saved.puzzlePieces) && saved.puzzlePieces.length === puzzlePieces.length) {
-        gridCols = saved.gridCols; gridRows = saved.gridRows; puzzlePieces = saved.puzzlePieces;
-      }
-
-      puzzleTitle.textContent = activeTitle;
-      renderBoard();
-      showScreen("play");
+      buildBoard();
+      renderBoardAndTrays();
+      switchScreen('play');
     };
 
-    function renderBoard() {
-      const wrapper = document.getElementById("board-wrapper");
-      wrapper.style.gridTemplateColumns = `repeat(${gridCols}, 1fr)`;
-      wrapper.style.gridTemplateRows = `repeat(${gridRows}, 1fr)`;
-      wrapper.innerHTML = "";
-      trayLeft.innerHTML = "";
-      trayRight.innerHTML = "";
+    function buildBoard() {
+      const board = document.getElementById('board');
+      board.innerHTML = '';
+      board.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      board.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
 
-      const totalSlots = gridCols * gridRows;
+      const totalSlots = cols * rows;
       for (let i = 0; i < totalSlots; i++) {
-        const slot = document.createElement("div");
-        slot.className = "slot";
-        slot.ondragover = e => { if (!slot.classList.contains("locked")) e.preventDefault(); };
-        slot.ondrop = e => handleSlotDrop(e, i);
-
-        const placed = puzzlePieces.find(p => p.placedIndex === i);
-        if (placed) {
-          slot.classList.add("locked");
-          slot.appendChild(makePieceImg(placed, true));
-        }
-        wrapper.appendChild(slot);
+        const slot = document.createElement('div');
+        slot.className = 'slot';
+        slot.dataset.index = i;
+        slot.ondragover = (e) => {
+          if (!slot.classList.contains('locked')) e.preventDefault();
+        };
+        slot.ondrop = (e) => handleDrop(e, i);
+        board.appendChild(slot);
       }
+    }
 
-      puzzlePieces.filter(p => p.placedIndex === null).forEach((p, idx) => {
-        const target = (p.tray || (idx % 2 === 0 ? "L" : "R")) === "L" ? trayLeft : trayRight;
-        target.appendChild(makePieceImg(p, false));
+    function renderBoardAndTrays() {
+      const slots = document.querySelectorAll('#board .slot');
+      slots.forEach((slot, i) => {
+        slot.innerHTML = '';
+        slot.classList.remove('locked');
+        const placed = pieces.find(p => p.currentSlot === i);
+        if (placed) {
+          slot.classList.add('locked');
+          const img = document.createElement('img');
+          img.src = placed.imgUrl;
+          img.className = 'piece locked';
+          img.draggable = false;
+          slot.appendChild(img);
+        }
       });
 
-      const done = puzzlePieces.filter(p => p.placedIndex !== null).length;
-      statusText.textContent = `${done} / ${puzzlePieces.length} पूरे`;
-    }
+      const trayL = document.getElementById('tray-left');
+      const trayR = document.getElementById('tray-right');
+      trayL.innerHTML = '';
+      trayR.innerHTML = '';
 
-    function makePieceImg(piece, locked) {
-      const img = document.createElement("img");
-      img.className = locked ? "piece locked" : "piece";
-      img.src = piece.dataUrl;
-      img.draggable = !locked;
-      if (!locked) {
-        img.ondragstart = e => {
-          draggedPieceId = piece.id;
-          e.dataTransfer.setData("text/plain", piece.id);
+      pieces.filter(p => p.currentSlot === null).forEach((p, idx) => {
+        const img = document.createElement('img');
+        img.src = p.imgUrl;
+        img.className = 'piece';
+        img.draggable = true;
+        img.ondragstart = (e) => {
+          draggedPieceId = p.id;
+          e.dataTransfer.setData('text/plain', p.id);
         };
-      }
-      return img;
+        if ((p.tray || (idx % 2 === 0 ? 'L' : 'R')) === 'L') trayL.appendChild(img);
+        else trayR.appendChild(img);
+      });
+
+      const placedCount = pieces.filter(p => p.currentSlot !== null).length;
+      document.getElementById('progress').textContent = `${placedCount} / ${pieces.length}`;
     }
 
-    function handleSlotDrop(e, slotIndex) {
+    function handleDrop(e, slotIndex) {
       e.preventDefault();
-      const id = e.dataTransfer?.getData("text/plain") || draggedPieceId;
+      const id = e.dataTransfer?.getData('text/plain') || draggedPieceId;
       draggedPieceId = null;
-      const piece = puzzlePieces.find(p => p.id === id);
-      if (!piece || piece.placedIndex !== null) return;
-      const taken = puzzlePieces.some(p => p.placedIndex === slotIndex);
-      if (piece.correctIndex === slotIndex && !taken) {
-        piece.placedIndex = slotIndex;
-      } else {
-        piece.placedIndex = null;
-      }
-      renderBoard();
-    }
+      const piece = pieces.find(p => p.id === id);
+      if (!piece || piece.currentSlot !== null) return;
 
-    saveGameBtn.onclick = async () => {
-      if (!currentUser) return;
-      const saveKey = `${currentUser}:${activeTitle}`;
-      const payload = { gridCols, gridRows, puzzlePieces };
-      state.saves[saveKey] = payload;
-      persist();
-      await syncCloudSave(saveKey, payload);
-      alert("सेव और सिंक हो गया।");
-    };
+      const isTaken = pieces.some(p => p.currentSlot === slotIndex);
+      if (!isTaken && piece.targetIndex === slotIndex) {
+        piece.currentSlot = slotIndex;
+      }
+      renderBoardAndTrays();
+    }
+  </script>
+</body>
+</html>
 
     playHomeBtn.onclick = () => showScreen("home");
   </script>
